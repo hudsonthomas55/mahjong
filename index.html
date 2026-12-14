@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#143f34">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mahjong">
+  <meta name="description" content="Mahjong solitaire with a four-tile bank. No ads, no account.">
+  <title>Mahjong</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="preload" href="assets/fonts/NotoSerifSC-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="title-row">
+        <h1>Mahjong</h1>
+        <p class="count"><span id="remaining">–</span> left</p>
+      </div>
+      <p class="hint">Tap a free tile. Pairs in the bank clear.</p>
+    </header>
+    <div class="controls">
+      <button type="button" id="btn-new">New</button>
+      <button type="button" id="btn-restart">Restart</button>
+      <button type="button" id="btn-undo" disabled>Undo</button>
+      <button type="button" id="btn-shuffle">Shuffle</button>
+    </div>
+    <div class="table">
+      <div id="board" class="board" role="group" aria-label="Board"></div>
+    </div>
+    <section class="bank" aria-label="Bank">
+      <span class="bank-label">Bank</span>
+      <div id="bank-slots" class="bank-slots"></div>
+    </section>
+    <div id="overlay" class="overlay"></div>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="announce" class="sr" aria-live="polite"></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
