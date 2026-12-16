@@ -90,7 +90,7 @@ function useTileSet(id) {
 function draw() {
   const state = game.getState();
   const rect = tableEl.getBoundingClientRect();
-  const metrics = fitBoard(layout.positions, rect.width - 8, Math.max(80, rect.height - 8));
+  const metrics = fitBoard(layout.positions, rect.width - 2, Math.max(80, rect.height - 2));
   renderBoard(boardEl, state, metrics, tileSet);
   renderBank(bankEl, state, tileSet, popId);
   popId = null;

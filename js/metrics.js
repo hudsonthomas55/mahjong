@@ -25,28 +25,28 @@ export function measurePositions(positions) {
 /** Fit the board to the table. Higher layers shift up so each stack shows an edge. */
 export function fitBoard(positions, availW, availH) {
   const bounds = measurePositions(positions);
-  const pad = 4;
-  const shadow = 6;
+  const pad = 2;
+  const shadow = 4;
   const roomW = Math.max(80, availW);
   const roomH = Math.max(80, availH);
 
   const liftFor = (tileW, tileH) => ({
-    liftX: tileW * 0.055,
-    liftY: tileH * 0.072,
+    liftX: tileW * 0.035,
+    liftY: tileH * 0.04,
   });
 
   let tileW = (roomW - pad * 2 - shadow) / bounds.tilesWide;
-  let tileH = tileW * 1.34;
+  let tileH = tileW * 1.27;
   let lift = liftFor(tileW, tileH);
   const heightFor = (nextH, nextLift) => pad * 2 + bounds.maxZ * nextLift + shadow + bounds.tilesHigh * nextH;
   if (heightFor(tileH, lift.liftY) > roomH) {
-    tileH = (roomH - pad * 2 - shadow) / (bounds.tilesHigh + bounds.maxZ * 0.072);
-    tileW = tileH / 1.34;
+    tileH = (roomH - pad * 2 - shadow) / (bounds.tilesHigh + bounds.maxZ * 0.04);
+    tileW = tileH / 1.27;
     lift = liftFor(tileW, tileH);
   }
 
-  tileW = Math.min(tileW, 108);
-  tileH = tileW * 1.34;
+  tileW = Math.min(tileW, 54);
+  tileH = tileW * 1.27;
   lift = liftFor(tileW, tileH);
   if (heightFor(tileH, lift.liftY) > roomH || pad * 2 + bounds.maxZ * lift.liftX + shadow + bounds.tilesWide * tileW > roomW) {
     const boardW = pad * 2 + bounds.maxZ * lift.liftX + shadow + bounds.tilesWide * tileW;

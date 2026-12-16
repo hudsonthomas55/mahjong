@@ -168,26 +168,24 @@ h1 {
   width: 100%;
   height: 100%;
   position: relative;
-  border-radius: 10%;
-  background: linear-gradient(155deg, #f4e7d0 0%, #c9b48f 100%);
+  border-radius: 14%;
+  background: linear-gradient(155deg, #d7e0d6 0%, #8ea396 46%, #627868 100%);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.45) inset,
-    1px 2px 0 rgba(90, 64, 30, 0.16),
-    2px 5px 7px rgba(0, 0, 0, 0.28);
+    1px 1px 0 #c5d1c4,
+    2px 3px 0 #4d6254,
+    3px 5px 7px rgba(0, 0, 0, 0.38);
 }
 
 .tile-face {
   position: absolute;
   left: 0;
   top: 0;
-  right: 8%;
-  bottom: 9%;
-  border-radius: 9% 5% 8% 9%;
+  right: 18%;
+  bottom: 20%;
+  border-radius: 16% 10% 12% 18%;
   overflow: hidden;
-  background: linear-gradient(180deg, #fffdf8 0%, #f4ecdc 68%, #eadfcb 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.85),
-    inset 0 -8px 10px rgba(130, 96, 48, 0.06);
+  background: linear-gradient(180deg, #fffefb 0%, #f6f1e6 70%, #e8dfcd 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
 }
 
 .tile-face svg,

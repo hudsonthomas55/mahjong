@@ -1,5 +1,5 @@
 /* Bump CACHE when any precached file changes. */
-const CACHE = "mahjong-v2";
+const CACHE = "mahjong-v3";
 
 const ASSETS = [
   "./",

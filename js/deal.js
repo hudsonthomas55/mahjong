@@ -27,17 +27,6 @@ export function buildPool(faces, count) {
   return pool;
 }
 
-function pairTokens(pool) {
-  const counts = new Map();
-  for (const id of pool) counts.set(id, (counts.get(id) || 0) + 1);
-  const tokens = [];
-  for (const [id, count] of counts) {
-    if (count % 2 !== 0) throw new Error(`Odd count for ${id}`);
-    for (let i = 0; i < count; i += 2) tokens.push(id);
-  }
-  return tokens;
-}
-
 function unlockScore(pos, board) {
   let score = 0;
   for (const other of board) {
@@ -61,31 +50,92 @@ function pickFree(free, board, rng) {
 }
 
 /**
- * Place pairs on two tiles that are free at the same moment, then remove them.
- * Playing that line in reverse (tap one, then its match) always clears the board,
- * and the bank never holds more than one tile along that line.
+ * Removal order that uncovers a buried tile after each opening tile when it can.
+ * That lets a deal hide most matches under the board instead of pairing the
+ * tiles that are free at the start.
  */
-function tryPairBuild(positions, tokens, rng) {
+function findOpeningOrder(positions, rng) {
   const occupied = new Map(positions.map((pos) => [pos.id, pos]));
-  const assignment = new Map();
-  const solution = [];
-  let cursor = 0;
+  const initial = new Set(
+    positions.filter((pos) => isFreeAmong(pos, positions)).map((pos) => pos.id),
+  );
+  const order = [];
+  let wantBuried = false;
   while (occupied.size) {
     const board = [...occupied.values()];
     const free = board.filter((pos) => isFreeAmong(pos, board));
-    if (free.length < 2) return null;
-    const first = pickFree(free, board, rng);
-    const rest = free.filter((pos) => pos.id !== first.id);
-    const second = pickFree(rest, board, rng);
-    const face = tokens[cursor];
-    cursor += 1;
-    assignment.set(first.id, face);
-    assignment.set(second.id, face);
-    solution.push(first.id, second.id);
-    occupied.delete(first.id);
-    occupied.delete(second.id);
+    if (!free.length) return null;
+    const buried = free.filter((pos) => !initial.has(pos.id));
+    const opening = free.filter((pos) => initial.has(pos.id));
+    let pool = free;
+    if (wantBuried && buried.length) pool = buried;
+    else if (opening.length) pool = opening;
+    const pick = pickFree(pool, board, rng);
+    order.push(pick.id);
+    occupied.delete(pick.id);
+    wantBuried = initial.has(pick.id);
   }
-  return { assignment, solution };
+  return order;
+}
+
+function assignHard(order, positions, faceIds, rng) {
+  const initial = new Set(
+    positions.filter((pos) => isFreeAmong(pos, positions)).map((pos) => pos.id),
+  );
+  const pool = new Map();
+  for (const id of faceIds) pool.set(id, (pool.get(id) || 0) + 1);
+  const bank = [];
+  const assignment = new Map();
+
+  const freshFaces = () => [...pool.entries()]
+    .filter(([face, count]) => count >= 2 && !bank.some((held) => held.face === face))
+    .map(([face]) => face);
+
+  for (const posId of order) {
+    const buriedHeld = bank.filter((held) => !held.fromFree && (pool.get(held.face) || 0) > 0);
+    const openingHeld = bank.filter((held) => held.fromFree && (pool.get(held.face) || 0) > 0);
+    const anyHeld = bank.filter((held) => (pool.get(held.face) || 0) > 0);
+    const fresh = freshFaces();
+    const onOpening = initial.has(posId);
+    let face = null;
+    let fromFree = false;
+
+    if (onOpening) {
+      if (bank.length < 3 && fresh.length) {
+        face = fresh[rng.int(fresh.length)];
+        fromFree = true;
+      } else if (buriedHeld.length) {
+        face = buriedHeld[rng.int(buriedHeld.length)].face;
+      } else if (anyHeld.length) {
+        face = anyHeld[rng.int(anyHeld.length)].face;
+      } else {
+        return null;
+      }
+    } else if (openingHeld.length && (bank.length >= 2 || rng.next() < 0.9)) {
+      face = openingHeld[rng.int(openingHeld.length)].face;
+    } else if (bank.length >= 3 || !fresh.length) {
+      if (!anyHeld.length) return null;
+      face = anyHeld[rng.int(anyHeld.length)].face;
+    } else if (rng.next() < 0.65) {
+      face = fresh[rng.int(fresh.length)];
+    } else if (anyHeld.length) {
+      face = anyHeld[rng.int(anyHeld.length)].face;
+    } else {
+      face = fresh[rng.int(fresh.length)];
+    }
+
+    assignment.set(posId, face);
+    pool.set(face, (pool.get(face) || 0) - 1);
+    const heldIndex = bank.findIndex((held) => held.face === face);
+    if (heldIndex >= 0) bank.splice(heldIndex, 1);
+    else bank.push({ face, fromFree });
+  }
+
+  if (bank.length !== 0) return null;
+  for (const count of pool.values()) {
+    if (count !== 0) return null;
+  }
+  return assignment;
 }
 
 function findRemovalOrder(positions, rng) {
@@ -168,24 +218,26 @@ export function replayWins(tiles, solution, bank = []) {
 }
 
 export function generateDeal(positions, faces, rng = mathRng()) {
-  const tokens = pairTokens(buildPool(faces, positions.length));
-  for (let attempt = 0; attempt < 200; attempt += 1) {
-    const built = tryPairBuild(positions, rng.shuffle(tokens), rng);
-    if (!built) continue;
+  const faceIds = buildPool(faces, positions.length);
+  for (let attempt = 0; attempt < 250; attempt += 1) {
+    const order = findOpeningOrder(positions, rng);
+    if (!order) continue;
+    const assignment = assignHard(order, positions, faceIds, rng);
+    if (!assignment) continue;
     const tiles = positions.map((pos) => ({
       id: pos.id,
       x: pos.x,
       y: pos.y,
       z: pos.z,
-      faceId: built.assignment.get(pos.id),
+      faceId: assignment.get(pos.id),
       removed: false,
       inBank: false,
     }));
     if (tiles.some((tile) => !tile.faceId)) continue;
-    if (!replayWins(tiles, built.solution)) {
+    if (!replayWins(tiles, order)) {
       throw new Error("Deal builder disagreed with the rules");
     }
-    return { tiles, solution: built.solution };
+    return { tiles, solution: order };
   }
   throw new Error("Could not build a solvable deal");
 }
