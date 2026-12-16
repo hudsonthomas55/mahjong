@@ -45,7 +45,7 @@ export function fitBoard(positions, availW, availH) {
     lift = liftFor(tileW, tileH);
   }
 
-  tileW = Math.min(tileW, 78);
+  tileW = Math.min(tileW, 108);
   tileH = tileW * 1.34;
   lift = liftFor(tileW, tileH);
   if (heightFor(tileH, lift.liftY) > roomH || pad * 2 + bounds.maxZ * lift.liftX + shadow + bounds.tilesWide * tileW > roomW) {

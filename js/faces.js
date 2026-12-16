@@ -1,3 +1,5 @@
+import { renderHolidayFace } from "./holiday-faces.js";
+
 const FONT = "'Tile Serif', 'Songti SC', 'PingFang SC', 'Noto Serif SC', serif";
 
 const GREEN = "#1b7d3e";
@@ -192,5 +194,6 @@ export function renderFace(faceId, tileSet) {
     return `<img alt="" src="${escapeAttr(face.src)}" draggable="false">`;
   }
   if (tileSet.renderer === "illustrated") return illustrated(face);
+  if (tileSet.renderer === "holiday") return renderHolidayFace(face.icon);
   return `<span class="face-fallback">${escapeAttr(face.name)}</span>`;
 }

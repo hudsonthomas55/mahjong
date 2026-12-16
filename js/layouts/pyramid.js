@@ -1,7 +1,7 @@
 /**
- * Pyramid: a 6×6 court with a temple stacked in the middle.
+ * Pyramid: a 4×4 footprint so tiles stay large on a phone, with five full
+ * stories and a stepped cap. 16×4 + 12 + 4 = 80 tiles.
  * Coordinates are half-tile units. A tile covers x..x+2, y..y+2.
- * The outer ring is a single layer, so the open sides start free.
  */
 
 function slots(z, xs, ys) {
@@ -14,15 +14,18 @@ function slots(z, xs, ys) {
   return out;
 }
 
+const cols = [0, 2, 4, 6];
+const rows = [0, 2, 4, 6];
+
 export const pyramid = {
   id: "pyramid",
   name: "Pyramid",
   positions: [
-    ...slots(0, [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10]),
-    ...slots(1, [2, 4, 6, 8], [2, 4, 6, 8]),
-    ...slots(2, [2, 4, 6, 8], [4, 6]),
-    ...slots(2, [4, 6], [2]),
-    ...slots(3, [4, 6], [4, 6]),
-    ...slots(4, [4, 6], [4]),
+    ...slots(0, cols, rows),
+    ...slots(1, cols, rows),
+    ...slots(2, cols, rows),
+    ...slots(3, cols, rows),
+    ...slots(4, cols, [0, 2, 4]),
+    ...slots(5, [2, 4], [2, 4]),
   ],
 };

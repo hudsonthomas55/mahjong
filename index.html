@@ -30,6 +30,7 @@
       <button type="button" id="btn-restart">Restart</button>
       <button type="button" id="btn-undo" disabled>Undo</button>
       <button type="button" id="btn-shuffle">Shuffle</button>
+      <button type="button" id="btn-tiles" aria-haspopup="dialog" aria-expanded="false" aria-controls="tile-menu">Tiles</button>
     </div>
     <div class="table">
       <div id="board" class="board" role="group" aria-label="Board"></div>
@@ -38,6 +39,16 @@
       <span class="bank-label">Bank</span>
       <div id="bank-slots" class="bank-slots"></div>
     </section>
+    <div id="tile-menu" class="tile-menu">
+      <div class="tile-menu-card" role="dialog" aria-modal="true" aria-labelledby="tile-menu-title">
+        <div class="tile-menu-head">
+          <h2 id="tile-menu-title">Tiles</h2>
+          <button type="button" id="tile-menu-close" class="menu-close">Close</button>
+        </div>
+        <p class="tile-menu-note">Choosing a set starts a new deal.</p>
+        <div id="tile-menu-list" class="tile-menu-list"></div>
+      </div>
+    </div>
     <div id="overlay" class="overlay"></div>
     <div id="toast" class="toast" role="status"></div>
     <div id="announce" class="sr" aria-live="polite"></div>

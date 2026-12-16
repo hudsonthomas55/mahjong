@@ -1,19 +1,21 @@
 import { config } from "./config.js";
 import { getLayout } from "./layouts/index.js";
-import { getTileSet } from "./tilesets/index.js";
+import { getTileSet, tileSets } from "./tilesets/index.js";
 import { createGame } from "./game.js";
 import { fitBoard } from "./metrics.js";
-import { renderBank, renderBoard } from "./render.js";
+import { renderBank, renderBoard, renderTileMenu } from "./render.js";
+import { loadTileSetId, saveTileSetId } from "./storage.js";
 
 const layout = getLayout(config.layoutId);
-const tileSet = getTileSet(config.tileSetId);
-const game = createGame({
+let tileSet = getTileSet(loadTileSetId(localStorage) || config.tileSetId);
+let game = createGame({
   positions: layout.positions,
   faces: tileSet.faces,
   layoutId: layout.id,
   tileSetId: tileSet.id,
   storage: localStorage,
 });
+saveTileSetId(tileSet.id, localStorage);
 
 const boardEl = document.getElementById("board");
 const bankEl = document.getElementById("bank-slots");
@@ -26,6 +28,9 @@ const newBtn = document.getElementById("btn-new");
 const restartBtn = document.getElementById("btn-restart");
 const undoBtn = document.getElementById("btn-undo");
 const shuffleBtn = document.getElementById("btn-shuffle");
+const tilesBtn = document.getElementById("btn-tiles");
+const tileMenu = document.getElementById("tile-menu");
+const tileMenuList = document.getElementById("tile-menu-list");
 
 let popId = null;
 let armed = null;
@@ -49,6 +54,37 @@ function clearArm() {
   clearTimeout(armTimer);
   newBtn.textContent = "New";
   restartBtn.textContent = "Restart";
+}
+
+function openTileMenu() {
+  renderTileMenu(tileMenuList, tileSets, tileSet.id);
+  tileMenu.classList.add("open");
+  tilesBtn.setAttribute("aria-expanded", "true");
+}
+
+function closeTileMenu() {
+  tileMenu.classList.remove("open");
+  tilesBtn.setAttribute("aria-expanded", "false");
+}
+
+function useTileSet(id) {
+  const next = getTileSet(id);
+  if (next.id === tileSet.id) {
+    closeTileMenu();
+    return;
+  }
+  tileSet = next;
+  saveTileSetId(tileSet.id, localStorage);
+  game = createGame({
+    positions: layout.positions,
+    faces: tileSet.faces,
+    layoutId: layout.id,
+    tileSetId: tileSet.id,
+    storage: localStorage,
+  });
+  closeTileMenu();
+  announce(`${tileSet.name} tiles.`);
+  draw();
 }
 
 function draw() {
@@ -152,6 +188,26 @@ undoBtn.addEventListener("click", () => {
   draw();
 });
 
+tilesBtn.addEventListener("click", () => {
+  clearArm();
+  if (tileMenu.classList.contains("open")) closeTileMenu();
+  else openTileMenu();
+});
+
+document.getElementById("tile-menu-close").addEventListener("click", () => {
+  closeTileMenu();
+});
+
+tileMenu.addEventListener("click", (event) => {
+  if (event.target === tileMenu) {
+    closeTileMenu();
+    return;
+  }
+  const option = event.target.closest("[data-set]");
+  if (!option) return;
+  useTileSet(option.dataset.set);
+});
+
 shuffleBtn.addEventListener("click", () => {
   clearArm();
   const result = game.shuffle();
@@ -204,6 +260,7 @@ if ("serviceWorker" in navigator) {
 
 window.__mahjong = {
   getState: () => game.getState(),
+  tileSetId: () => tileSet.id,
   tap(id) {
     const result = game.tap(id);
     if (result.ok) popId = result.matched ? null : id;
@@ -232,5 +289,9 @@ window.__mahjong = {
     const result = game.shuffle();
     draw();
     return result;
+  },
+  useTileSet(id) {
+    useTileSet(id);
+    return tileSet.id;
   },
 };

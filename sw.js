@@ -1,5 +1,5 @@
 /* Bump CACHE when any precached file changes. */
-const CACHE = "mahjong-v1";
+const CACHE = "mahjong-v2";
 
 const ASSETS = [
   "./",
@@ -15,8 +15,10 @@ const ASSETS = [
   "./js/render.js",
   "./js/metrics.js",
   "./js/faces.js",
+  "./js/holiday-faces.js",
   "./js/config.js",
   "./js/tilesets/classic.js",
+  "./js/tilesets/holiday.js",
   "./js/tilesets/index.js",
   "./js/layouts/pyramid.js",
   "./js/layouts/index.js",

@@ -1,4 +1,23 @@
 export const SAVE_KEY = "mahjong.v1";
+export const TILESET_KEY = "mahjong.tileset";
+
+export function loadTileSetId(storage) {
+  try {
+    const id = storage.getItem(TILESET_KEY);
+    return typeof id === "string" && id ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTileSetId(id, storage) {
+  try {
+    storage.setItem(TILESET_KEY, id);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function loadGame(storage) {
   try {

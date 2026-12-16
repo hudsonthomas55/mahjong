@@ -41,3 +41,18 @@ export function renderBank(slots, state, tileSet, popId) {
   }).join("");
   slots.parentElement.classList.toggle("warning", state.status === "playing" && state.bank.length === 3);
 }
+
+function escapeText(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Menu rows come from the tile-set registry. Each row previews the first few faces. */
+export function renderTileMenu(list, sets, activeId) {
+  list.innerHTML = sets.map((set) => {
+    const preview = set.faces.slice(0, 4).map((face) => (
+      `<span class="preview-tile">${tileShell(face.id, set)}</span>`
+    )).join("");
+    const current = set.id === activeId;
+    return `<button type="button" class="set-option${current ? " current" : ""}" data-set="${escapeText(set.id)}" aria-current="${current ? "true" : "false"}"><span class="set-name">${escapeText(set.name)}</span><span class="set-preview">${preview}</span></button>`;
+  }).join("");
+}
