@@ -1,5 +1,5 @@
 /* Bump CACHE when any precached file changes. */
-const CACHE = "mahjong-v3";
+const CACHE = "mahjong-v4";
 
 const ASSETS = [
   "./",
@@ -30,7 +30,9 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(
+    ASSETS.map((url) => new Request(url, { cache: "reload" })),
+  )));
   self.skipWaiting();
 });
 
@@ -48,6 +50,18 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        return await fetch(request, { cache: "no-cache" });
+      } catch (error) {
+        return (await cache.match("./index.html")) || (await cache.match("./"));
+      }
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
